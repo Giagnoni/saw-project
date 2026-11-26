@@ -1,0 +1,18 @@
+{
+    "name": "Titolo app",
+    "short_name": "App",
+    "start_url": "/",
+    "display": "standalone",
+    "icons": [
+        {
+            "src": "lib/assets/favicon.svg",
+            "sizes": "192x192",
+            "type": "image/svg"
+        },
+        {
+            "src": "lib/assets/favicon.svg",
+            "sizes": "512x512",
+            "type": "image/svg"
+        }
+    ]
+}
