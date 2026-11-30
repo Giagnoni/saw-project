@@ -1,6 +1,8 @@
-import { setDoc, collection, doc, addDoc, QueryDocumentSnapshot, type DocumentData, type SnapshotOptions } from "firebase/firestore";
+import { setDoc, collection, doc, addDoc, QueryDocumentSnapshot, type DocumentData, type SnapshotOptions, getDocs } from "firebase/firestore";
 import { db } from "./init-firebase.svelte";
 import { setError } from "./error-dialog.svelte";
+
+const TOURNAMENT_COLLECTION_PATH: string = "tournaments";
 
 export class Tourney{
     title: string;
@@ -18,7 +20,7 @@ export class Tourney{
     static saveTourney(title: string, description: string, startTime: string, author: string){
         let newTourney = new Tourney(title, description, startTime, author);
 
-        addDoc(collection(db, "tournaments").withConverter(tourneyConverter), newTourney)
+        addDoc(collection(db, TOURNAMENT_COLLECTION_PATH).withConverter(tourneyConverter), newTourney)
         .then(() => {
             console.log("Torneo creato");
         })
@@ -30,7 +32,7 @@ export class Tourney{
     }
 
     saveTourney(){
-        addDoc(collection(db, "tournaments").withConverter(tourneyConverter), this)
+        addDoc(collection(db, TOURNAMENT_COLLECTION_PATH).withConverter(tourneyConverter), this)
         .then(() => {
             console.log("Torneo creato");
         })
@@ -39,6 +41,10 @@ export class Tourney{
 
             setError(error.code + " " + error.message)
         })
+    }
+
+    static getTournaments(){
+        return getDocs(collection(db, TOURNAMENT_COLLECTION_PATH).withConverter(tourneyConverter));
     }
 }
 

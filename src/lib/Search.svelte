@@ -1,31 +1,23 @@
 <script lang="ts">
     import Thumbnail from "./Thumbnail.svelte";
+
+    let { data } = $props();
 </script>
 
 <div class="search-result">
-    <ul>
-        <li>
-            <Thumbnail></Thumbnail>
-        </li>
-        <li>
-            <Thumbnail></Thumbnail>
-        </li>
-        <li>
-            <Thumbnail></Thumbnail>
-        </li>
-        <li>
-            <Thumbnail></Thumbnail>
-        </li>
-        <li>
-            <Thumbnail></Thumbnail>
-        </li>
-        <li>
-            <Thumbnail></Thumbnail>
-        </li>
-        <li>
-            <Thumbnail></Thumbnail>
-        </li>
-    </ul>
+        {#await data.tournaments}
+            Caricamento
+        {:then result} 
+            <ul>
+                {#each result.docs as tourney}
+                    <li>
+                        <Thumbnail title={tourney.data().title} author={tourney.data().author}></Thumbnail>
+                    </li>
+                {/each}
+            </ul>
+        {:catch error}
+            Nessun torneo trovato
+        {/await}
 </div>
 
 <style>

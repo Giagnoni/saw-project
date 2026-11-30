@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { goto } from '$app/navigation';
     import { getUserState } from './authentication.svelte';
     import { clearError, setError } from './error-dialog.svelte';
     import ErrorDialog from './ErrorDialog.svelte';
@@ -20,6 +21,8 @@
         }else{
             setError("Devi impostare un nome per il tuo account per poter postare");
         }
+
+        goto("/");
     }
 </script>
 
