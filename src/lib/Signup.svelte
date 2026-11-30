@@ -1,6 +1,6 @@
 <script lang="ts">
     import { goto } from "$app/navigation";
-    import { deleteAccount, getErrorState, passwordEqual, profileUpdate, signUp } from "./authentication.svelte";
+    import { deleteAccount, getUserState, passwordEqual, profileUpdate, signUp } from "./authentication.svelte";
     import ErrorDialog from "./ErrorDialog.svelte";
 
     let username = $state("");
@@ -8,18 +8,19 @@
     let password = $state("");
     let repeatedPassword = $state("");
 
+    let [user, logState] = $derived(getUserState());
+
     async function handleSubmit(event: SubmitEvent){
         event.preventDefault();
 
         if(passwordEqual(password, repeatedPassword)){
-            signUp(email, password)
-            .then(() => {
-                console.log("then fuori")
-                profileUpdate(username)
-                .finally(() => {
-                    goto("/");
-                })
-            })
+            await signUp(email, password)
+
+            if(logState){
+                await profileUpdate(username);
+
+                goto("/");
+            }
         }
     }
 </script>

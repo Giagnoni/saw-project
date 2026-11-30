@@ -15,9 +15,10 @@
         event.preventDefault();
 
         signIn(email, password)
-        .then(() => {
+
+        if(logState){
             goto("/");
-        })
+        }
     }
 </script>
 

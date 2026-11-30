@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { getErrorState } from "./authentication.svelte";
+    import { getErrorState } from "./error-dialog.svelte.ts";
     
     let [eMessage, eState] = $derived(getErrorState());
 </script>
