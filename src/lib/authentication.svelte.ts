@@ -2,8 +2,6 @@ import { clearError, setError } from "./error-dialog.svelte";
 import { auth } from "./init-firebase.svelte";
 import { createUserWithEmailAndPassword, deleteUser, onAuthStateChanged, signInWithEmailAndPassword, signOut, updateProfile, type User, type UserCredential } from "firebase/auth";
 
-
-
 let user = $state<User | null>(null);
 let logState = $derived(user !== null);
 

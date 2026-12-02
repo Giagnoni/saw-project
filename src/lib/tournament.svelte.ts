@@ -1,4 +1,4 @@
-import { setDoc, collection, doc, addDoc, QueryDocumentSnapshot, type DocumentData, type SnapshotOptions, getDocs } from "firebase/firestore";
+import { setDoc, collection, doc, addDoc, QueryDocumentSnapshot, type DocumentData, type SnapshotOptions, getDocs, getDoc, updateDoc, FieldValue, arrayUnion } from "firebase/firestore";
 import { db } from "./init-firebase.svelte";
 import { setError } from "./error-dialog.svelte";
 
@@ -9,12 +9,15 @@ export class Tourney{
     description: string;
     startTime: string;
     author: string;
+    participants: string[] = [];
 
-    constructor(title: string, description: string, startTime: string, author: string){
+    constructor(title: string, description: string, startTime: string, author: string, participants?: string[]){
         this.title = title;
         this.description = description;
         this.startTime = startTime;
         this.author = author;
+        if(participants)
+            this.participants = participants
     }
 
     static saveTourney(title: string, description: string, startTime: string, author: string){
@@ -46,6 +49,16 @@ export class Tourney{
     static getTournaments(){
         return getDocs(collection(db, TOURNAMENT_COLLECTION_PATH).withConverter(tourneyConverter));
     }
+
+    static getTournament(id: string){
+        return getDoc(doc(db, TOURNAMENT_COLLECTION_PATH, id).withConverter(tourneyConverter));
+    }
+
+    subscribe(tourneyId: string, username: string){
+        updateDoc(doc(db, TOURNAMENT_COLLECTION_PATH, tourneyId).withConverter(tourneyConverter), {
+            participants: arrayUnion(username)
+        });
+    }
 }
 
 const tourneyConverter = {
@@ -54,11 +67,22 @@ const tourneyConverter = {
             title: tourney.title,
             description: tourney.description,
             startTime: tourney.startTime,
-            author: tourney.author
+            author: tourney.author,
+            participants: tourney.participants
         };
     },
     fromFirestore: (snapshot: QueryDocumentSnapshot<DocumentData, DocumentData>, options: SnapshotOptions) => {
         const data = snapshot.data(options);
-        return new Tourney(data.title, data.description, data.startTime, data.author);
+        return new Tourney(data.title, data.description, data.startTime, data.author, data.participants);
     }
+}
+
+let selectedTourney = $state<Tourney | null>(null);
+
+export function getSelectedTourney(){
+    return selectedTourney;
+}
+
+export function selectTourney(t: Tourney){
+    selectedTourney = t;
 }

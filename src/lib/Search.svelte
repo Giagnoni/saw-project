@@ -11,7 +11,7 @@
             <ul>
                 {#each result.docs as tourney}
                     <li>
-                        <Thumbnail title={tourney.data().title} author={tourney.data().author}></Thumbnail>
+                        <Thumbnail tourney={tourney.data()} id={tourney.id}></Thumbnail>
                     </li>
                 {/each}
             </ul>

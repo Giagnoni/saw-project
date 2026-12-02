@@ -1,14 +1,15 @@
-<script>
+<script lang="ts">
     import { goto } from "$app/navigation";
+    import type { Tourney } from "./tournament.svelte";
 
-    let { title = "title", author = "user" } = $props();
+    let { tourney, id }: {tourney: Tourney, id: string} = $props();
 </script>
 
 <div>
-    <button onclick={() => goto("/tourney-home")}>
+    <button onclick={() => goto("/" + id)}>
         <article class="thumbnail">
-            <h3>{title}</h3>
-            <h5>Creato da {author}</h5>
+            <h3>{tourney.title}</h3>
+            <h5>Creato da {tourney.author}</h5>
         </article>
     </button>
 </div>
