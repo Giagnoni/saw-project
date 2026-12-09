@@ -1,6 +1,6 @@
 <script lang="ts">
     import { goto } from "$app/navigation";
-    import { getUserState, signIn } from "./authentication.svelte";
+    import { getUserState, signIn, signInWithGoogle } from "./authentication.svelte";
     import ErrorDialog from "./ErrorDialog.svelte";
 
     let showPassword = $state.raw(false);
@@ -15,6 +15,16 @@
         event.preventDefault();
 
         signIn(email, password)
+
+        if(logState){
+            goto("/");
+        }
+    }
+
+    function handleGoogleLogin(event: MouseEvent){
+        event.preventDefault();
+
+        signInWithGoogle();
 
         if(logState){
             goto("/");
@@ -37,6 +47,7 @@
         </label>
         <button type="submit">Log in</button>
     </form>
+    <button onclick={(e) => handleGoogleLogin(e)}>Accedi con google</button>
     <p>
         Non hai un account? <a href="/signup">Registrati</a>
     </p>

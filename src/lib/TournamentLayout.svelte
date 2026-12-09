@@ -2,19 +2,16 @@
     import { goto } from '$app/navigation';
     import { page } from '$app/state';
 
-    class NavigationButton{
+    interface NavigationButton{
         name: string;
         url: string;
-        constructor(name: string, url: string){
-            this.name = name;
-            this.url = url;
-        }
     }
 
     let pageSections: NavigationButton[] = [
-        new NavigationButton("Informazioni", "/" + page.params.tourney_id + "/home"),
-        new NavigationButton("Partecipanti", "/" + page.params.tourney_id + "/participants"),
-        new NavigationButton("Abbinamenti", "/" + page.params.tourney_id + "/pairings")
+        {name: "Informazioni", url: "/" + page.params.tourney_id + "/home"},
+        {name: "Partecipanti", url: "/" + page.params.tourney_id + "/participants"},
+        {name: "Abbinamenti", url: "/" + page.params.tourney_id + "/pairings"},
+        {name: "Discussione", url: "/" + page.params.tourney_id + "/discussion"}
     ];
 </script>
 
