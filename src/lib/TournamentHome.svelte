@@ -57,4 +57,7 @@
     {:else}
         <button onclick={subscription}>Iscriviti</button>
     {/if}
+    {#if user?.uid == selectedTourney?.authorUID}
+        <button class="start-button">Start</button>
+    {/if}
 </div>

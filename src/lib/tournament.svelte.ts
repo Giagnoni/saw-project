@@ -16,16 +16,18 @@ export class Tourney{
     description: string;
     startTime: string;
     author: string;
+    authorUID: string;
     participants: string[] = [];
     discussion: Message[] = [];
     commenced: boolean = false;
     likes: string[] = [];
 
-    constructor(title: string, description: string, startTime: string, author: string, participants?: string[], discussion?: Message[], commenced?: boolean, likes?: string[]){
+    constructor(title: string, description: string, startTime: string, author: string, authorUID: string, participants?: string[], discussion?: Message[], commenced?: boolean, likes?: string[]){
         this.title = title;
         this.description = description;
         this.startTime = startTime;
         this.author = author;
+        this.authorUID = authorUID;
         if(participants)
             this.participants = participants;
         if(discussion)
@@ -36,8 +38,8 @@ export class Tourney{
             this.likes = likes;
     }
 
-    static saveTourney(title: string, description: string, startTime: string, author: string){
-        let newTourney = new Tourney(title, description, startTime, author);
+    static saveTourney(title: string, description: string, startTime: string, author: string, authorUID: string){
+        let newTourney = new Tourney(title, description, startTime, author, authorUID);
 
         addDoc(collection(db, TOURNAMENT_COLLECTION_PATH).withConverter(tourneyConverter), newTourney)
         .then(() => {
@@ -102,13 +104,16 @@ const tourneyConverter = {
             description: tourney.description,
             startTime: tourney.startTime,
             author: tourney.author,
+            authorUID : tourney.authorUID,
             participants: tourney.participants,
-            discussion: tourney.discussion
+            discussion: tourney.discussion,
+            commenced: tourney.commenced,
+            likes: tourney.likes
         };
     },
     fromFirestore: (snapshot: QueryDocumentSnapshot<DocumentData, DocumentData>, options: SnapshotOptions) => {
         const data = snapshot.data(options);
-        return new Tourney(data.title, data.description, data.startTime, data.author, data.participants, data.discussion);
+        return new Tourney(data.title, data.description, data.startTime, data.author, data.authorUID, data.participants, data.discussion, data.commenced, data.likes);
     }
 }
 

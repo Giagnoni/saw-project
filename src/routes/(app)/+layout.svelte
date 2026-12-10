@@ -27,7 +27,9 @@
 
 		<div class=function-buttons>
 			{#if logState}
-				<p>Bentornato {user?.displayName}</p>
+				<p>Bentornato 
+					<span onclick={() => goto("/u/" + user?.uid)}>{user?.displayName}</span>
+				</p>
 				<button onclick={() => goto("/create-tourney")}>Crea torneo</button>
 				<button onclick={logOut}>Esci</button>
 			{:else}

@@ -15,7 +15,7 @@
         evt.preventDefault();
 
         if(user?.displayName){
-            Tourney.saveTourney(title, description, startTime, user.displayName);
+            Tourney.saveTourney(title, description, startTime, user.displayName, user.uid);
 
             clearError();
         }else{
