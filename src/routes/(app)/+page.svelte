@@ -9,5 +9,6 @@
 </script>
 
 <h1>Contenuto ricerca</h1>
+<button onclick={() => {new Notification("Notificazione")}}>Notifica</button>
 
 <style ></style>

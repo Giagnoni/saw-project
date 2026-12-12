@@ -10,7 +10,7 @@
     let pageSections: NavigationButton[] = [
         {name: "Informazioni", url: "/" + page.params.tourney_id + "/home"},
         {name: "Partecipanti", url: "/" + page.params.tourney_id + "/participants"},
-        {name: "Abbinamenti", url: "/" + page.params.tourney_id + "/pairings"},
+        {name: "Abbinamenti", url: "/" + page.params.tourney_id + "/matches"},
         {name: "Discussione", url: "/" + page.params.tourney_id + "/discussion"}
     ];
 </script>

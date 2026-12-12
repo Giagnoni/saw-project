@@ -11,6 +11,51 @@ export interface Message{
 
 let unsub: Unsubscribe = () => {};
 
+export enum TourneyState{
+    PREPARING,
+    COMMENCED,
+    FINISHED
+}
+
+export class Match{
+    p1uid: string;
+    p2uid: string;
+    p1points: number = 0;
+    p2points: number = 0;
+    settled: boolean = false;
+
+    constructor(
+        p1uid: string,
+        p2uid: string,
+        p1points?: number,
+        p2points?: number,
+        settled?: boolean
+    ){
+        this.p1uid = p1uid;
+        this.p2uid = p2uid;
+        if(p1points)
+            this.p1points = p1points;
+        if(p2points)
+            this.p2points = p2points;
+        if(settled)
+            this.settled = settled;
+    }
+    
+    settle(): string{
+        return (this.settled = this.p1points >= this.p2points) ? this.p1uid : this.p2uid;
+    }
+
+    toPlaiObject(){
+        return {
+            p1uid: this.p1uid,
+            p2uid: this.p2uid,
+            p1points: this.p1points,
+            p2points: this.p2points,
+            settled: this.settled
+        };
+    }
+}
+
 export class Tourney{
     title: string;
     description: string;
@@ -18,11 +63,25 @@ export class Tourney{
     author: string;
     authorUID: string;
     participants: string[] = [];
+    roundWinners: string[] = [];
+    matches: Match[] = [];
     discussion: Message[] = [];
-    commenced: boolean = false;
+    state: TourneyState = TourneyState.PREPARING;
     likes: string[] = [];
 
-    constructor(title: string, description: string, startTime: string, author: string, authorUID: string, participants?: string[], discussion?: Message[], commenced?: boolean, likes?: string[]){
+    constructor(
+        title: string,
+        description: string,
+        startTime: string,
+        author: string,
+        authorUID: string,
+        participants?: string[],
+        roundWinners?: string[],
+        matches?: Match[],
+        discussion?: Message[],
+        state?: TourneyState,
+        likes?: string[]
+    ){
         this.title = title;
         this.description = description;
         this.startTime = startTime;
@@ -30,10 +89,14 @@ export class Tourney{
         this.authorUID = authorUID;
         if(participants)
             this.participants = participants;
+        if(roundWinners)
+            this.roundWinners = roundWinners;
+        if(matches)
+            this.matches = matches;
         if(discussion)
             this.discussion = discussion;
-        if(commenced)
-            this.commenced = commenced;
+        if(state)
+            this.state = state;
         if(likes)
             this.likes = likes;
     }
@@ -95,6 +158,33 @@ export class Tourney{
             discussion: arrayUnion(m)
         });
     }
+
+    createMatches(tourneyId: string){
+        if(this.roundWinners.length == 1){
+            updateDoc(doc(db, TOURNAMENT_COLLECTION_PATH, tourneyId).withConverter(tourneyConverter), {
+                state: TourneyState.FINISHED
+            })
+        }
+
+        while(this.roundWinners.length > 1){
+            this.matches.push(new Match(this.roundWinners.pop()!, this.roundWinners.pop()!));
+        }
+
+        updateDoc(doc(db, TOURNAMENT_COLLECTION_PATH, tourneyId).withConverter(tourneyConverter), {
+            roundWinners: this.roundWinners,
+            matches: this.matches.map((m) => m.toPlaiObject())
+        })
+    }
+
+    start(tourneyId: string){
+        this.roundWinners=this.participants;
+
+        this.createMatches(tourneyId);
+
+        updateDoc(doc(db, TOURNAMENT_COLLECTION_PATH, tourneyId).withConverter(tourneyConverter), {
+            state: TourneyState.COMMENCED
+        })
+    }
 }
 
 const tourneyConverter = {
@@ -106,14 +196,17 @@ const tourneyConverter = {
             author: tourney.author,
             authorUID : tourney.authorUID,
             participants: tourney.participants,
+            roundWinners: tourney.roundWinners,
+            matches: tourney.matches,
             discussion: tourney.discussion,
-            commenced: tourney.commenced,
+            state: tourney.state,
             likes: tourney.likes
         };
     },
     fromFirestore: (snapshot: QueryDocumentSnapshot<DocumentData, DocumentData>, options: SnapshotOptions) => {
         const data = snapshot.data(options);
-        return new Tourney(data.title, data.description, data.startTime, data.author, data.authorUID, data.participants, data.discussion, data.commenced, data.likes);
+        data.matches = data.matches.map((m: Match) => new Match(m.p1uid, m.p2uid, m.p1points, m.p2points, m.settled));
+        return new Tourney(data.title, data.description, data.startTime, data.author, data.authorUID, data.participants, data.roundWinners, data.matches, data.discussion, data.state, data.likes);
     }
 }
 

@@ -15,8 +15,18 @@ onAuthStateChanged(
         if(currentUser){
             console.log("Utente loggato");
             console.log(googleAccessToken);
-            
+
             clearError();
+
+            if("Notification" in window && Notification.permission !== "granted"){
+                Notification.requestPermission()
+                .then((p) => {
+                    console.log("Permesso: " + p);
+                })
+                .catch((e) => {
+                    console.log(e);
+                })
+            }
         }else{
             googleAccessToken = undefined;
             

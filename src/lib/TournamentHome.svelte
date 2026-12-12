@@ -2,7 +2,7 @@
     import { goto } from "$app/navigation";
     import { page } from "$app/state";
     import { getGoogleAccessToken, getUserState } from "./authentication.svelte";
-    import { getSelectedTourney } from "./tournament.svelte";
+    import { getSelectedTourney, TourneyState } from "./tournament.svelte";
 
     let selectedTourney = $derived(getSelectedTourney());
     let [user] = $derived(getUserState());
@@ -57,7 +57,7 @@
     {:else}
         <button onclick={subscription}>Iscriviti</button>
     {/if}
-    {#if user?.uid == selectedTourney?.authorUID}
-        <button class="start-button">Start</button>
+    {#if user?.uid == selectedTourney?.authorUID && selectedTourney?.participants.length! >= 2 && selectedTourney?.state == TourneyState.PREPARING}
+        <button class="start-button" onclick={() => selectedTourney?.start(page.params.tourney_id!)}>Start</button>
     {/if}
 </div>

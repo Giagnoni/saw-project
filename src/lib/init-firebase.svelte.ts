@@ -1,6 +1,6 @@
 import { initializeApp } from "firebase/app";
 import { getAuth, GoogleAuthProvider } from "firebase/auth";
-import { getFirestore } from "firebase/firestore";
+import { enableIndexedDbPersistence, getFirestore } from "firebase/firestore";
 
 const firebaseConfig = {
     apiKey: "AIzaSyBc3O5QFyiY7L3G5e4EwPDYR8LjH9KZZwk",
@@ -17,3 +17,7 @@ export const auth = getAuth(app);
 export const googleProvider = new GoogleAuthProvider();
 googleProvider.addScope("https://www.googleapis.com/auth/calendar.events");
 export const db = getFirestore(app);
+enableIndexedDbPersistence(db)
+.catch((e) => {
+    console.log(e.code);
+})
