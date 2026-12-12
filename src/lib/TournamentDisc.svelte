@@ -1,7 +1,9 @@
 <script lang="ts">
     import { page } from "$app/state";
+    import { onMount } from "svelte";
     import { getUserState } from "./authentication.svelte";
     import { supabase } from "./init-supabase.svelte";
+    import { createDB, postMedia } from "./posts.svelte";
     import { getSelectedTourney } from "./tournament.svelte";
 
     let newMessage = $state("");
@@ -24,19 +26,9 @@
 
     async function handleFile(){
         if(loadedFile){
-
             if(user){
-                const { data, error } = await supabase.storage
-                .from("Discussionistica")
-                .upload(loadedFile[0].name, loadedFile[0])
-
-                if(error){
-                    console.log(error.message);
-                }else{
-                    console.log(data.fullPath + " " + data.id + " " + data.path);
-                    
-                    const image = document.createElement("img");
-                    image.src = "https://ovdwuemkwxnzujxjzsza.supabase.co/storage/v1/object/public/" + data.fullPath;
+                const image = postMedia(loadedFile[0])
+                if (image){
                     selectedTourney!.postMessage(page.params.tourney_id!, {author: user.uid, content: image.outerHTML});
                     console.log("messaggio inviato: " + image.innerHTML);
                 }
@@ -45,6 +37,8 @@
             }
         }
     }
+
+    onMount(() => createDB());
 </script>
 
 <div>
