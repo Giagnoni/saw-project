@@ -1,7 +1,9 @@
 <script lang="ts">
     import { goto } from "$app/navigation";
+    import type { User } from "firebase/auth";
     import { getUserState, signIn, signInWithGoogle } from "./authentication.svelte";
     import ErrorDialog from "./ErrorDialog.svelte";
+    import { createUserInfo } from "./user-info.svelte";
 
     let showPassword = $state.raw(false);
     let passwordInputType = $derived(showPassword ? "text" : "password");
@@ -9,24 +11,26 @@
     let email = $state("");
     let password = $state("");
 
-    let [user, logState] = $derived(getUserState());
+    let user = $derived(getUserState());
 
-    function handleSubmit(event: SubmitEvent){
+    async function handleSubmit(event: SubmitEvent){
         event.preventDefault();
 
-        signIn(email, password)
+        await signIn(email, password)
 
-        if(logState){
+        if(user){
             goto("/");
         }
     }
 
-    function handleGoogleLogin(event: MouseEvent){
+    async function handleGoogleLogin(event: MouseEvent){
         event.preventDefault();
 
-        signInWithGoogle();
+        await signInWithGoogle();
 
-        if(logState){
+        if(user){
+            await createUserInfo("Utente", user.uid);
+
             goto("/");
         }
     }

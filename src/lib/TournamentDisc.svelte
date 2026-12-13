@@ -2,7 +2,6 @@
     import { page } from "$app/state";
     import { onMount } from "svelte";
     import { getUserState } from "./authentication.svelte";
-    import { supabase } from "./init-supabase.svelte";
     import { createDB, postMedia } from "./posts.svelte";
     import { getSelectedTourney } from "./tournament.svelte";
 
@@ -11,7 +10,7 @@
 
     let selectedTourney = $derived(getSelectedTourney());
 
-    let [user, logState] = $derived(getUserState());
+    let user = $derived(getUserState());
 
     function handleSubmit(evt: SubmitEvent){
         evt.preventDefault();
@@ -27,10 +26,12 @@
     async function handleFile(){
         if(loadedFile){
             if(user){
-                const image = postMedia(loadedFile[0])
-                if (image){
-                    selectedTourney!.postMessage(page.params.tourney_id!, {author: user.uid, content: image.outerHTML});
-                    console.log("messaggio inviato: " + image.innerHTML);
+                const media = await postMedia(loadedFile[0]);
+                if (media){
+                    selectedTourney!.postMessage(page.params.tourney_id!, {author: user.uid, content: media.outerHTML});
+                    console.log("messaggio inviato: " + media.innerHTML);
+                }else{
+                    console.log("Nulla ritornato");
                 }
             }else{
                 console.log("Utente non autenticato");

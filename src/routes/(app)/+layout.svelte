@@ -1,12 +1,13 @@
 <script lang="ts">
 	import favicon from '#lib/assets/favicon.svg';
     import { getUserState, logOut } from '#lib/authentication.svelte.ts';
+    import { getUserInfo } from '#lib/user-info.svelte.ts';
     import { goto } from '$app/navigation';
 	import type { LayoutProps } from './$types';
 
 	let { children }: LayoutProps = $props();
 	
-	let [user, logState] = $derived(getUserState());
+	let user = $derived(getUserState());
 
 	let queryTypes: string[] = ["Esplora", "Tornei passati", "A cui partecipi", "Tuoi tornei"];
 </script>
@@ -26,12 +27,17 @@
 		<div class="site-logo">Logo app</div>
 
 		<div class=function-buttons>
-			{#if logState}
-				<p>Bentornato 
-					<span onclick={() => goto("/u/" + user?.uid)}>{user?.displayName}</span>
-				</p>
-				<button onclick={() => goto("/create-tourney")}>Crea torneo</button>
-				<button onclick={logOut}>Esci</button>
+			{#if user}
+				{#await getUserInfo(user.uid) then doc}
+					{#if doc.exists()}
+						<p>Bentornato
+							<span onclick={() => goto("/u/" + user.uid)}>{doc.data().name}</span>
+						</p>
+						<button onclick={() => goto("/u/settings")}>Impostazioni</button>
+						<button onclick={() => goto("/create-tourney")}>Crea torneo</button>
+						<button onclick={logOut}>Esci</button>
+					{/if}
+				{/await}
 			{:else}
 				<a href="/login">Accedi</a>
 			{/if}

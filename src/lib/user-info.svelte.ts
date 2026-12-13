@@ -1,4 +1,4 @@
-import { addDoc, collection, doc, getDoc, QueryDocumentSnapshot, type DocumentData, type SnapshotOptions } from "firebase/firestore";
+import { addDoc, collection, doc, getDoc, QueryDocumentSnapshot, setDoc, updateDoc, type DocumentData, type SnapshotOptions } from "firebase/firestore";
 import { db } from "./init-firebase.svelte";
 import { snapshot } from "$app/navigation";
 
@@ -12,16 +12,25 @@ export interface UserInfo{
 }
 
 export async function createUserInfo(username: string, uid: string){
-    await addDoc(collection(db, USER_INFO_COLLECTION_PATH, uid), {
+    await setDoc(doc(db, USER_INFO_COLLECTION_PATH, uid), {
         name: username,
         wins: 0,
         likes: [],
         hideWins: false
+    }, {
+        merge: true
     })
 }
 
-export function getUserInfo(uid: string){
-    return getDoc(doc(db, USER_INFO_COLLECTION_PATH, uid).withConverter(userInfoConverter))
+export async function getUserInfo(uid: string){
+    return await getDoc(doc(db, USER_INFO_COLLECTION_PATH, uid).withConverter(userInfoConverter))
+}
+
+export function updateUserInfo(uid: string, username: string, hideWins: boolean){
+    updateDoc(doc(db, USER_INFO_COLLECTION_PATH, uid).withConverter(userInfoConverter), {
+        name: username,
+        hideWins: hideWins
+    })
 }
 
 const userInfoConverter = {

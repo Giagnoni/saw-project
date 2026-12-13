@@ -1,10 +1,9 @@
 import { clearError, setError } from "./error-dialog.svelte";
 import { auth, googleProvider } from "./init-firebase.svelte";
-import { createUserWithEmailAndPassword, deleteUser, GoogleAuthProvider, onAuthStateChanged, signInWithEmailAndPassword, signInWithPopup, signOut, updateProfile, type User, type UserCredential } from "firebase/auth";
+import { createUserWithEmailAndPassword, GoogleAuthProvider, onAuthStateChanged, signInWithEmailAndPassword, signInWithPopup, signOut, type User, type UserCredential } from "firebase/auth";
 import type { Tourney } from "./tournament.svelte";
 
 let user = $state<User | null>(null);
-let logState = $derived(user !== null);
 
 let googleAccessToken = $state<string | undefined>(undefined);
 
@@ -39,9 +38,8 @@ export function signUp(email: string, password: string): Promise<void>{
     return createUserWithEmailAndPassword(auth, email, password)
         .then((userCredential) => {
             console.log("Registrazione avvenuta");
-            
-            const userInfo = userCredential.user;
-            
+
+            user = userCredential.user
         })
         .catch((error) => {
             setError(error.code);
@@ -49,7 +47,9 @@ export function signUp(email: string, password: string): Promise<void>{
 }
 
 export function signIn(email: string, password: string): Promise<void | UserCredential>{
-    return signInWithEmailAndPassword(auth, email, password)
+    return signInWithEmailAndPassword(auth, email, password).then((userCredential) => {
+            user = userCredential.user
+        })
         .catch((error) => {
             setError(error.code);
         });
@@ -65,6 +65,8 @@ export function signInWithGoogle(){
             if(googleAccessToken){
                 sessionStorage.setItem('google-access-token', googleAccessToken);
             }
+
+            user = result.user;
         })
         .catch((error) => {
             setError(error.code);
@@ -82,38 +84,6 @@ export function logOut(): Promise<void>{
         });
 }
 
-export function profileUpdate(username?: string | null, photoURL?: string | null){
-    if(user){
-        return updateProfile(user, {
-                displayName: username,
-                photoURL: photoURL
-            })
-            .then(() => {
-                console.log("Profilo aggiornato")
-            })
-            .catch((error) => {
-                console.log("Errore nell'aggiornamento")
-
-                setError(error.code);
-            });
-    }
-    return Promise.reject();
-}
-
-export function deleteAccount(){
-    if(user){
-        return deleteUser(user)
-            .then(() => {
-                console.log("Utente cancellato");
-            })
-            .catch((error) => {
-                console.log("Errore durante la cancellazione");
-            })
-    }
-
-    return Promise.reject();
-}
-
 export function passwordEqual(p1: string, p2: string): boolean{
     let res: boolean = p1 == p2;
 
@@ -124,8 +94,8 @@ export function passwordEqual(p1: string, p2: string): boolean{
     return res;
 }
 
-export function getUserState(): [User | null, boolean]{
-    return [user, logState];
+export function getUserState(): User | null{
+    return user;
 }
 
 export function getGoogleAccessToken(){

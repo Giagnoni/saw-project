@@ -5,7 +5,7 @@
     import { getSelectedTourney, TourneyState } from "./tournament.svelte";
 
     let selectedTourney = $derived(getSelectedTourney());
-    let [user] = $derived(getUserState());
+    let user = $derived(getUserState());
     
     let subscribed = $state(user ? selectedTourney?.participants.includes(user.uid) : false);
     let liked = $state(user!.uid in selectedTourney!.likes);
