@@ -1,5 +1,4 @@
 <script lang="ts">
-    import type { PageProps } from "../routes/u/[user_id]/$types";
     import type { UserInfo } from "./user-info.svelte";
 
     let { data }: PageProps = $props();

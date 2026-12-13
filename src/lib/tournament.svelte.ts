@@ -1,4 +1,4 @@
-import { setDoc, collection, doc, addDoc, QueryDocumentSnapshot, type DocumentData, type SnapshotOptions, getDocs, getDoc, updateDoc, FieldValue, arrayUnion, onSnapshot, type Unsubscribe } from "firebase/firestore";
+import { setDoc, collection, doc, addDoc, QueryDocumentSnapshot, type DocumentData, type SnapshotOptions, getDocs, getDoc, updateDoc, FieldValue, arrayUnion, onSnapshot, type Unsubscribe, arrayRemove } from "firebase/firestore";
 import { db } from "./init-firebase.svelte";
 import { setError } from "./error-dialog.svelte";
 
@@ -153,6 +153,18 @@ export class Tourney{
         });
     }
 
+    like(tourneyId: string, uid: string){
+        updateDoc(doc(db, TOURNAMENT_COLLECTION_PATH, tourneyId).withConverter(tourneyConverter), {
+            likes: arrayUnion(uid)
+        });
+    }
+
+    remove_like(tourneyId: string, uid: string){
+        updateDoc(doc(db, TOURNAMENT_COLLECTION_PATH, tourneyId).withConverter(tourneyConverter), {
+            likes: arrayRemove(uid)
+        });
+    }
+
     postMessage(tourneyId: string, m: Message){
         updateDoc(doc(db, TOURNAMENT_COLLECTION_PATH, tourneyId).withConverter(tourneyConverter), {
             discussion: arrayUnion(m)
@@ -217,5 +229,13 @@ export function getSelectedTourney(){
 }
 
 export function selectTourney(t: Tourney){
+    if(selectedTourney?.state == TourneyState.PREPARING && t.state == TourneyState.COMMENCED){
+        navigator.serviceWorker.ready
+        .then((sw) => {
+            sw.showNotification(t.title, {
+                body: "Il torneo è iniziato"
+            })
+        })
+    }
     selectedTourney = t;
 }

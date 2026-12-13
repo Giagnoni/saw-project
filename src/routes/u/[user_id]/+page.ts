@@ -1,6 +1,6 @@
 import { getUserInfo } from "#lib/user-info.svelte.ts";
 import { redirect } from "@sveltejs/kit";
-import type { PageLoad } from "./$types";
+import type { PageLoad } from './$types';
 
 export const load: PageLoad = async ({params}) => {
     //getUserInfo(params.user_id)

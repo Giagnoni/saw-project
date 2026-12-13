@@ -1,14 +1,14 @@
 <script lang="ts">
     import { goto } from "$app/navigation";
     import { page } from "$app/state";
-    import { getGoogleAccessToken, getUserState } from "./authentication.svelte";
+    import { getUserState } from "./authentication.svelte";
     import { getSelectedTourney, TourneyState } from "./tournament.svelte";
 
     let selectedTourney = $derived(getSelectedTourney());
     let [user] = $derived(getUserState());
-    let googleAccessToken = $derived(getGoogleAccessToken());
-
+    
     let subscribed = $state(user ? selectedTourney?.participants.includes(user.uid) : false);
+    let liked = $state(user!.uid in selectedTourney!.likes);
 
     function subscription(){
         if(user){
@@ -17,6 +17,16 @@
             console.log("Iscrizione avvenuta")
         }else{
             goto("/login");
+        }
+    }
+
+    function handleLike(){
+        if(liked){
+            selectedTourney?.remove_like(page.params.tourney_id!, user!.uid);
+            liked=false;
+        }else{
+            selectedTourney?.like(page.params.tourney_id!, user!.uid);
+            liked=true;
         }
     }
 
@@ -56,6 +66,15 @@
         <button onclick={postOnCalendar}>Aggiungi al calendario</button>
     {:else}
         <button onclick={subscription}>Iscriviti</button>
+    {/if}
+    {#if user}
+        <button onclick={handleLike}>
+            {#if liked}
+                liked
+            {:else}
+                not liked
+            {/if}
+        </button>
     {/if}
     {#if user?.uid == selectedTourney?.authorUID && selectedTourney?.participants.length! >= 2 && selectedTourney?.state == TourneyState.PREPARING}
         <button class="start-button" onclick={() => selectedTourney?.start(page.params.tourney_id!)}>Start</button>
