@@ -19,6 +19,7 @@
         await signIn(email, password)
 
         if(user){
+            console.log("autenticato")
             goto("/");
         }
     }

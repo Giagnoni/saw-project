@@ -77,6 +77,7 @@ export function logOut(): Promise<void>{
     return signOut(auth)
         .then(() => {
             user = null;
+            sessionStorage.removeItem('google-access-token');
             console.log("Utente sloggato");
         })
         .catch((error) => {

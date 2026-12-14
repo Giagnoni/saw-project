@@ -37,12 +37,14 @@ export async function postMedia(loadedFile: File): Promise<HTMLElement | null> {
                 console.log("immagine");
                 const image = document.createElement("img");
                 image.src = "https://ovdwuemkwxnzujxjzsza.supabase.co/storage/v1/object/public/" + data.fullPath;
+                image.style = "max-height: 144px;"
                 return image;
             }else if(loadedFile.type == "video/mp4"){
                 console.log("video");
                 const video = document.createElement("video");
                 video.src = "https://ovdwuemkwxnzujxjzsza.supabase.co/storage/v1/object/public/" + data.fullPath;
                 video.controls = true;
+                video.style = "max-height: 144px;"
                 return video;
             }else{
                 console.log("Tipo non trovato: " + loadedFile.type);
@@ -62,10 +64,13 @@ export async function postMedia(loadedFile: File): Promise<HTMLElement | null> {
         if(loadedFile.type == "image/jpg" || loadedFile.type == "image/png"){
             const image = document.createElement("img");
             image.src = "https://ovdwuemkwxnzujxjzsza.supabase.co/storage/v1/object/public/" + SUPABASE_STORAGE_NAME + "/" + loadedFile.name;
+            image.style = "max-height: 144px;"
             return image;
         }else if(loadedFile.type == "video/mp4"){
             const video = document.createElement("video");
             video.src = "https://ovdwuemkwxnzujxjzsza.supabase.co/storage/v1/object/public/" + SUPABASE_STORAGE_NAME + "/" + loadedFile.name;
+            video.controls = true;
+            video.style = "max-height: 144px;"
             return video;
         }else{
             console.log("Tipo non trovato: " + loadedFile.type);

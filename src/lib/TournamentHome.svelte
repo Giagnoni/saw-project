@@ -3,6 +3,9 @@
     import { page } from "$app/state";
     import { getUserState } from "./authentication.svelte";
     import { getSelectedTourney, TourneyState } from "./tournament.svelte";
+    import share from '#lib/assets/share.svg'
+    import likeSvg from '#lib/assets/liked.svg'
+    import notLiked from '#lib/assets/not-liked.svg'
 
     let selectedTourney = $derived(getSelectedTourney());
     let user = $derived(getUserState());
@@ -56,23 +59,33 @@
 
 <div>
     <header>
-        <h2>{selectedTourney?.title}</h2>
+        <article>
+            <h2>{selectedTourney?.title}</h2>
+            <h4 onclick={() => goto("/u/" + selectedTourney?.authorUID)}>{selectedTourney?.author}</h4>
+        </article>
+        <button onclick={() => navigator.share({url: ""})}>
+            <img class="icon" src={share} alt="Condividi">
+        </button>
     </header>
     <article>
         {selectedTourney?.description}
     </article>
     {#if subscribed}
         <div>Iscritto</div>
-        <button onclick={postOnCalendar}>Aggiungi al calendario</button>
+        {#if sessionStorage.getItem("google-access-token")}
+            <button onclick={postOnCalendar}>Aggiungi al calendario</button>
+        {/if}
     {:else}
+        {#if selectedTourney?.state == TourneyState.PREPARING}
         <button onclick={subscription}>Iscriviti</button>
+        {/if}
     {/if}
     {#if user}
         <button onclick={handleLike}>
             {#if liked}
-                liked
+                <img class="icon" src={likeSvg} alt="liked">
             {:else}
-                not liked
+                <img class="icon" src={notLiked} alt="not liked">
             {/if}
         </button>
     {/if}
@@ -80,3 +93,21 @@
         <button class="start-button" onclick={() => selectedTourney?.start(page.params.tourney_id!)}>Start</button>
     {/if}
 </div>
+
+<style>
+    .icon{
+        height: 40px;
+    }
+
+    header{
+        display: flex;
+        justify-content: space-between;
+        flex-direction: row;
+        flex-wrap: wrap;
+        article{
+            display: flex;
+            flex-direction: row;
+            flex-wrap: wrap;
+        }
+    }
+</style>

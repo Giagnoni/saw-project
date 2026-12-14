@@ -1,4 +1,4 @@
-import { setDoc, collection, doc, addDoc, QueryDocumentSnapshot, type DocumentData, type SnapshotOptions, getDocs, getDoc, updateDoc, FieldValue, arrayUnion, onSnapshot, type Unsubscribe, arrayRemove } from "firebase/firestore";
+import { setDoc, collection, doc, addDoc, QueryDocumentSnapshot, type DocumentData, type SnapshotOptions, getDocs, getDoc, updateDoc, FieldValue, arrayUnion, onSnapshot, type Unsubscribe, arrayRemove, query, where } from "firebase/firestore";
 import { db } from "./init-firebase.svelte";
 import { setError } from "./error-dialog.svelte";
 

@@ -1,6 +1,8 @@
 <script lang="ts">
 	import favicon from '#lib/assets/favicon.svg';
+	import logout from '#lib/assets/logout.svg'
     import { getUserState, logOut } from '#lib/authentication.svelte.ts';
+    import type { NavigationButton } from '#lib/nav.svelte.ts';
     import { getUserInfo } from '#lib/user-info.svelte.ts';
     import { goto } from '$app/navigation';
 	import type { LayoutProps } from './$types';
@@ -9,33 +11,42 @@
 	
 	let user = $derived(getUserState());
 
-	let queryTypes: string[] = ["Esplora", "Tornei passati", "A cui partecipi", "Tuoi tornei"];
+	let queryTypes: NavigationButton[] = [
+		{name: "Esplora", url: "/search"},
+		{name: "Crea torneo", url: "/create-tourney", needsAuth: true},
+		{name: "Impostazioni", url: "/settings", needsAuth: true}
+	]
 </script>
 
-{#snippet queryButton(label: string)}
-	<button class="query-button" onclick={() => goto("/search")}>{label}</button>
+{#snippet queryButton(b: NavigationButton)}
+	{#if !b.needsAuth || user}
+		<button class="query-button" onclick={() => goto(b.url)}>{b.name}</button>
+	{/if}
 {/snippet}
 
 <svelte:head>
-	<title>Titolo app</title>
+	<title>Tornazzi</title>
 	<link rel="icon" href={favicon} />
 	<link rel="manifest" type="application/manifest+json" href="/app.webmanifest" />
 </svelte:head>
 
 <div class="app">
 	<header>
-		<div class="site-logo">Logo app</div>
+		<div class="site-logo" onclick={() => goto("/")}>
+			<img class="icon" src={favicon} alt="">
+			<h3>Tornazzi</h3>
+		</div>
 
-		<div class=function-buttons>
+		<div class="auth">
 			{#if user}
 				{#await getUserInfo(user.uid) then doc}
 					{#if doc.exists()}
 						<p>Bentornato
 							<span onclick={() => goto("/u/" + user.uid)}>{doc.data().name}</span>
 						</p>
-						<button onclick={() => goto("/u/settings")}>Impostazioni</button>
-						<button onclick={() => goto("/create-tourney")}>Crea torneo</button>
-						<button onclick={logOut}>Esci</button>
+						<button onclick={logOut}>
+							<img class="icon" src={logout} alt="Esci">
+						</button>
 					{/if}
 				{/await}
 			{:else}
@@ -62,16 +73,18 @@
 <style>
 	.app{
 		display: flex;
+		min-height: 100vh;
     	flex-direction: column;
     	justify-content: flex-start;
     	align-content: flex-start;
     	align-items: flex-start;
     	flex-wrap: wrap;
+		background-color:coral;
 	}
 
 	.app header{
 		width: 100%;
-		height: 10%;
+		height: 10vh;
     	display: flex;
     	flex-direction: row;
     	justify-content: space-between;
@@ -86,6 +99,7 @@
 
 	.navigation{
 		width: 100%;
+		height: fit-content;
 		display: flex;
     	flex-direction: row;
     	align-content: flex-start;
@@ -101,5 +115,21 @@
 	.page-content{
 		border-left: 1px solid black;
 		width: 100%
+	}
+
+	.icon{
+		height: 40px;
+	}
+
+	.site-logo{
+		display: flex;
+		flex-direction: row;
+		flex-wrap: wrap;
+	}
+
+	.auth{
+		display: flex;
+		flex-direction: row;
+		flex-wrap: wrap;
 	}
 </style>

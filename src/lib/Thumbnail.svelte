@@ -9,7 +9,9 @@
     <button onclick={() => goto("/" + id)}>
         <article class="thumbnail">
             <h3>{tourney.title}</h3>
-            <h5>Creato da {tourney.author}</h5>
+            <h5>
+                Creato da {tourney.author}
+            </h5>
         </article>
     </button>
 </div>

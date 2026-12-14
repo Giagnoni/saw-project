@@ -4,7 +4,7 @@
     import { getSelectedTourney, Match, TourneyState } from "./tournament.svelte";
 
     let selectedTourney = $derived(getSelectedTourney());
-    let [user] = $derived(getUserState());
+    let user = $derived(getUserState());
 
     function handleConfirm(m: Match){
         selectedTourney?.roundWinners.push(m.settle());
@@ -31,13 +31,13 @@
                             <label>
                                 <input type=number bind:value={match.p2points}> {match.p2uid}
                             </label>
-                        </span>  
+                        </span>
+                        <button onclick={() => handleConfirm(match)}>Conferma</button>
                     {:else}
                         <span>
                             {match.p1uid} {match.p1points} - {match.p2points} {match.p2uid}
                         </span>
                     {/if}
-                    <button onclick={() => handleConfirm(match)}>Conferma</button>
                 </article>
             {/each}
         {:else if selectedTourney?.state == TourneyState.FINISHED}

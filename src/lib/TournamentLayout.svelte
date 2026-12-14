@@ -1,11 +1,7 @@
 <script lang="ts">
     import { goto } from '$app/navigation';
     import { page } from '$app/state';
-
-    interface NavigationButton{
-        name: string;
-        url: string;
-    }
+    import type { NavigationButton } from './nav.svelte';
 
     let pageSections: NavigationButton[] = [
         {name: "Informazioni", url: "/" + page.params.tourney_id + "/home"},
